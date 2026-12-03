@@ -1,0 +1,1646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry &amp; Fortune: The Free Enterprise Challenge (1790–1877)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (Newspaper), Inter (UI), JetBrains Mono (Ledger) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --parchment-bg: #f4ece0;
+      --parchment-card: #fbf7ef;
+      --parchment-border: #d4c4a8;
+      --ink-dark: #1c2431;
+      --ink-muted: #4b5563;
+      --brass: #b58328;
+      --brass-light: #e5c176;
+      --profit-green: #1b6b45;
+      --loss-red: #9e2a2b;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--parchment-bg);
+      color: var(--ink-dark);
+      background-image:
+        radial-gradient(rgba(181, 131, 40, 0.08) 1px, transparent 0),
+        linear-gradient(to bottom, rgba(255,255,255,0.4), rgba(212,196,168,0.25));
+      background-size: 24px 24px, 100% 100%;
+      min-height: 100vh;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-mono-ledger {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Vintage Newspaper & Ledger Card Styling */
+    .gazette-card {
+      background-color: var(--parchment-card);
+      border: 2px solid var(--parchment-border);
+      box-shadow: 0 6px 20px rgba(28, 36, 49, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.7);
+    }
+
+    .gazette-masthead {
+      border-top: 4px double var(--ink-dark);
+      border-bottom: 4px double var(--ink-dark);
+    }
+
+    /* Brass Action Buttons */
+    .btn-brass {
+      background: linear-gradient(180deg, #c99634 0%, #a3721b 100%);
+      color: #ffffff;
+      border: 1px solid #825811;
+      box-shadow: 0 3px 0 #704b0c, 0 4px 10px rgba(28, 36, 49, 0.18);
+      transition: all 0.15s ease;
+    }
+    .btn-brass:hover:not(:disabled) {
+      background: linear-gradient(180deg, #d6a23e 0%, #b37e20 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 #704b0c, 0 6px 14px rgba(28, 36, 49, 0.22);
+    }
+    .btn-brass:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #704b0c;
+    }
+    .btn-brass:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-navy {
+      background: linear-gradient(180deg, #273449 0%, #182130 100%);
+      color: #f8f3e8;
+      border: 1px solid #0f1520;
+      box-shadow: 0 3px 0 #0c111a, 0 4px 10px rgba(28, 36, 49, 0.2);
+      transition: all 0.15s ease;
+    }
+    .btn-navy:hover:not(:disabled) {
+      background: linear-gradient(180deg, #32425c 0%, #1f2b3d 100%);
+      transform: translateY(-1px);
+    }
+    .btn-navy:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c111a;
+    }
+    .btn-navy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Custom Range Sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: #dfd3be;
+      border: 1px solid #bba98b;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #d4a03c 0%, #9c6c18 100%);
+      border: 2px solid #fbf7ef;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+
+    @media print {
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only-card {
+        box-shadow: none !important;
+        border: 3px double #1c2431 !important;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-slate-900">
+
+  <!-- =====================================================================
+       PERSISTENT TOP HUD (Visible during Gameplay & Summary)
+  ====================================================================== -->
+  <header id="hud-bar" class="hidden sticky top-0 z-30 bg-[#1c2431] text-[#f6efe2] border-b-4 border-[#b58328] shadow-lg no-print">
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
+      <!-- Company & Industry -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-[#b58328]/20 border border-[#b58328] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-[#e5c176]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 21V9l6 3V9l6 3V4h4v17" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <div id="hud-company" class="font-serif-display font-bold text-sm sm:text-base leading-tight truncate">Liberty Works Co.</div>
+          <div id="hud-product" class="text-xs text-amber-200/80 truncate">New England Textile Mill</div>
+        </div>
+      </div>
+
+      <!-- Key Metrics -->
+      <div class="flex items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Year</div>
+          <div id="hud-year" class="font-mono-ledger font-bold text-amber-300">1795 <span class="text-slate-400 font-normal">(1/8)</span></div>
+        </div>
+        <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Cash</div>
+          <div id="hud-cash" class="font-mono-ledger font-bold text-emerald-400">$1,000</div>
+        </div>
+        <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Debt</div>
+          <div id="hud-debt" class="font-mono-ledger font-bold text-slate-300">$0</div>
+        </div>
+        <div class="h-6 w-px bg-slate-700 hidden sm:block"></div>
+        <div class="text-center">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">Reputation</div>
+          <div id="hud-rep" class="font-mono-ledger font-bold text-amber-300">60 / 100</div>
+        </div>
+      </div>
+
+      <!-- Glossary Button -->
+      <button onclick="openGlossary()" class="px-3 py-1.5 rounded-lg bg-[#2c384d] hover:bg-[#3a4963] border border-[#b58328]/60 text-amber-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+        </svg>
+        <span>TEKS Glossary</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTAINER
+  ====================================================================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================
+         SCREEN 1: START & SETUP SCREEN
+    ==================================================================== -->
+    <section id="screen-start" class="animate-fade-in">
+      <div class="gazette-card rounded-2xl p-5 sm:p-8">
+        <!-- Newspaper Masthead -->
+        <div class="gazette-masthead py-4 text-center mb-6">
+          <div class="text-xs uppercase tracking-[0.25em] text-slate-600 font-semibold mb-1">
+            Texas 8th Grade U.S. History &bull; TEKS 8.14(A) &amp; 8.14(B)
+          </div>
+          <h1 class="font-serif-display text-3xl sm:text-5xl font-extrabold text-[#1c2431] tracking-tight">
+            Foundry &amp; Fortune
+          </h1>
+          <p class="font-serif-display italic text-base sm:text-xl text-[#8a6016] mt-1">
+            The Free Enterprise Challenge (1790–1877)
+          </p>
+        </div>
+
+        <!-- Intro & Starting Stats -->
+        <div class="grid md:grid-cols-3 gap-6 mb-7 items-center">
+          <div class="md:col-span-2 space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p>
+              <strong>Welcome, Entrepreneur!</strong> It is <strong>1795</strong>. The young United States is building a <strong>Free Enterprise</strong> economy—where private citizens, not the government, decide what to make, how much to produce, and what prices to charge.
+            </p>
+            <p>
+              Starting with <strong>$1,000 in capital</strong>, you must navigate <strong>8 historical decades</strong> through 1877. Markets are unforgiving: <strong>overpricing</strong> drives buyers to rivals, <strong>overproducing</strong> triggers warehousing fees on unsold waste, and <strong>fixed factory overhead</strong> is due every round. Can you earn the rare title of <em>Titan of Industry</em>?
+            </p>
+          </div>
+          <div class="bg-[#efe5d4] border border-[#d4c4a8] rounded-xl p-4 text-center space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#8a6016]">Starting Capital</div>
+            <div class="font-mono-ledger text-3xl font-bold text-[#1b6b45]">$1,000</div>
+            <div class="text-xs text-slate-600">8 Historical Rounds (1795–1877)</div>
+            <div class="text-[11px] text-slate-500 border-t border-[#d4c4a8] pt-2">
+              Titan Goal: $6,500+ Net Worth, 75+ Rep, $0 Debt
+            </div>
+            <button onclick="openGlossary()" class="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#1c2431] underline hover:text-[#8a6016]">
+              Preview TEKS Economic Terms
+            </button>
+          </div>
+        </div>
+
+        <!-- Company Name Input -->
+        <div class="mb-7">
+          <label for="input-company-name" class="block text-sm font-bold uppercase tracking-wider text-slate-700 mb-2">
+            1. Name Your Company (or Enter Your Name)
+          </label>
+          <input
+            id="input-company-name"
+            type="text"
+            maxlength="36"
+            placeholder="e.g., Liberty Works Co. or Maya's Foundry"
+            class="w-full sm:max-w-md px-4 py-3 rounded-xl bg-white border-2 border-[#c8b594] focus:border-[#b58328] focus:outline-none text-base font-semibold text-[#1c2431] shadow-inner"
+          />
+          <p id="name-error" class="hidden text-xs text-red-700 font-semibold mt-1.5">Please enter a company name to begin.</p>
+        </div>
+
+        <!-- Industry Selection -->
+        <div class="mb-8">
+          <div class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
+            2. Choose Your Industrial Enterprise
+          </div>
+          <div id="product-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Launch Button -->
+        <div class="text-center">
+          <button onclick="startGame()" class="btn-brass px-8 py-3.5 rounded-xl font-bold text-lg tracking-wide inline-flex items-center gap-2">
+            <span>Open Your Factory Doors</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 2: GAMEPLAY (3 STEPS PER ROUND)
+    ==================================================================== -->
+    <section id="screen-game" class="hidden space-y-5">
+
+      <!-- Round Progress Bar -->
+      <div class="flex items-center justify-between gap-2 bg-[#fbf7ef] border border-[#d4c4a8] rounded-xl px-4 py-2.5 shadow-sm">
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
+          <span class="px-2 py-0.5 rounded bg-[#1c2431] text-amber-300 font-mono-ledger" id="step-badge">STEP 1 OF 3</span>
+          <span id="step-title">The Industrial Gazette &amp; Strategy</span>
+        </div>
+        <div class="flex items-center gap-1" id="round-dots">
+          <!-- 8 dots rendered by JS -->
+        </div>
+      </div>
+
+      <!-- STEP 1: NEWSPAPER DISPATCH & STRATEGIC DECISION -->
+      <div id="phase-event" class="gazette-card rounded-2xl p-5 sm:p-8 animate-fade-in">
+        <!-- Masthead -->
+        <div class="border-b-2 border-[#1c2431] pb-3 mb-5 flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-[0.2em] text-[#8a6016]">The Industrial Gazette</span>
+            <h2 id="event-headline" class="font-serif-display text-2xl sm:text-3xl font-extrabold text-[#1c2431] mt-0.5">
+              Headline
+            </h2>
+          </div>
+          <div class="font-mono-ledger text-sm font-bold bg-[#1c2431] text-amber-300 px-3 py-1 rounded-lg" id="event-year-badge">
+            Year 1795
+          </div>
+        </div>
+
+        <!-- Article Body -->
+        <div class="bg-[#f3ead9] border-l-4 border-[#b58328] rounded-r-xl p-4 sm:p-5 mb-6">
+          <p id="event-story" class="text-sm sm:text-base text-slate-800 leading-relaxed"></p>
+          <div class="mt-3 flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#8a6016] bg-amber-100/80 px-2.5 py-1 rounded-md border border-amber-300/60">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span id="event-teks-tag">TEKS 8.14(A): Property Rights</span>
+            </span>
+            <span id="event-overhead-pill" class="inline-flex items-center gap-1 text-xs font-mono-ledger font-bold text-slate-700 bg-white/80 px-2.5 py-1 rounded-md border border-[#d4c4a8]">
+              Fixed Overhead this Round: $120
+            </span>
+          </div>
+        </div>
+
+        <!-- Strategic Choices -->
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 mb-3">
+          Make Your Executive Decision:
+        </h3>
+        <div id="event-choices" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Choices rendered by JS -->
+        </div>
+      </div>
+
+      <!-- STEP 2: SUPPLY & DEMAND CONTROLS -->
+      <div id="phase-market" class="hidden gazette-card rounded-2xl p-5 sm:p-8 animate-fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4c4a8] pb-3 mb-5">
+          <div>
+            <h2 class="font-serif-display text-2xl font-bold text-[#1c2431]">Production &amp; Pricing Desk</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Balance <strong>Supply</strong> and <strong>Price</strong> carefully. Unsold goods cost <strong>$2/unit</strong> in warehousing waste!</p>
+          </div>
+          <div id="decision-summary-pill" class="text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg">
+            Decision applied
+          </div>
+        </div>
+
+        <!-- Banking & Debt Management Bar -->
+        <div class="mb-5 bg-[#efe5d4] border border-[#c8b594] rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs sm:text-sm text-slate-800">
+            <span class="font-bold">National Bank Desk:</span>
+            <span id="bank-status-text">Need capital? Emergency Loan gives +$400 cash, adds $500 debt (25% interest), &amp; -10 Rep.</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="repayBankLoan()" id="btn-repay-loan" class="hidden px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition">
+              Repay Loan (-$500 Cash)
+            </button>
+            <button onclick="takeBankLoan()" id="btn-take-loan" class="btn-navy px-3.5 py-1.5 rounded-lg text-xs font-bold">
+              Take Emergency Loan (+$400)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+          <!-- Supply (Production Quantity) Control -->
+          <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <label for="slider-supply" class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-[#1c2431] text-amber-300 flex items-center justify-center text-xs font-mono-ledger">1</span>
+                Production Quantity (Supply)
+              </label>
+              <span id="display-supply" class="font-mono-ledger text-xl font-bold text-[#1c2431]">40 units</span>
+            </div>
+
+            <input id="slider-supply" type="range" min="0" max="100" value="40" class="w-full" oninput="updateMarketPreview()" />
+
+            <div class="grid grid-cols-3 gap-2 text-center text-xs">
+              <div class="bg-white/80 rounded-lg p-2 border border-[#d4c4a8]">
+                <div class="text-slate-500">Unit Cost</div>
+                <div id="display-unit-cost" class="font-mono-ledger font-bold text-slate-800">$10</div>
+              </div>
+              <div class="bg-white/80 rounded-lg p-2 border border-[#d4c4a8]">
+                <div class="text-slate-500">Prod. Cost</div>
+                <div id="display-total-cost" class="font-mono-ledger font-bold text-red-700">$400</div>
+              </div>
+              <div class="bg-white/80 rounded-lg p-2 border border-[#d4c4a8]">
+                <div class="text-slate-500">Fixed Overhead</div>
+                <div id="display-overhead" class="font-mono-ledger font-bold text-red-700">$120</div>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600">
+              <em>Warning:</em> Factory Capacity is <strong id="display-capacity">100</strong> units. Fixed overhead is charged even if you produce 0 units!
+            </p>
+          </div>
+
+          <!-- Price & Demand Meter Control -->
+          <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <label for="slider-price" class="font-bold text-slate-800 flex items-center gap-2">
+                <span class="w-7 h-7 rounded-full bg-[#1c2431] text-amber-300 flex items-center justify-center text-xs font-mono-ledger">2</span>
+                Selling Price per Unit
+              </label>
+              <span id="display-price" class="font-mono-ledger text-xl font-bold text-[#1b6b45]">$22</span>
+            </div>
+
+            <input id="slider-price" type="range" min="5" max="100" value="22" class="w-full" oninput="updateMarketPreview()" />
+
+            <div class="flex items-center justify-between text-xs bg-white/80 rounded-lg px-3 py-2 border border-[#d4c4a8]">
+              <span class="text-slate-600">Competitor Benchmark Price:</span>
+              <span id="display-comp-price" class="font-mono-ledger font-bold text-slate-900">$22</span>
+            </div>
+
+            <!-- Live Estimated Demand Meter -->
+            <div>
+              <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+                <span class="text-slate-700">Est. Market Demand: <span id="demand-range-text" class="font-mono-ledger text-[#1c2431]">45–55 units</span></span>
+                <span id="demand-meter-label" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Balanced</span>
+              </div>
+              <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden border border-slate-300">
+                <div id="demand-meter-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 55%;"></div>
+              </div>
+              <p id="rep-impact-note" class="text-[11px] text-slate-500 mt-1.5">Reputation (60/100): Neutral impact on customer demand.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Break-Even & Estimated Profit Preview Bar -->
+        <div class="bg-[#1c2431] text-[#f6efe2] rounded-xl p-4 mb-2 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-6 text-xs sm:text-sm">
+            <div>
+              <span class="text-slate-400 block text-[11px] uppercase">Margin / Unit</span>
+              <span id="preview-margin" class="font-mono-ledger font-bold text-emerald-400">+$12</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px] uppercase">Break-Even Sales</span>
+              <span id="preview-breakeven" class="font-mono-ledger font-bold text-amber-300">24 units</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px] uppercase">Est. Net Profit</span>
+              <span id="preview-est-profit" class="font-mono-ledger font-bold text-emerald-300">+$280</span>
+            </div>
+            <div>
+              <span class="text-slate-400 block text-[11px] uppercase">Cash After Upfront</span>
+              <span id="preview-cash-left" class="font-mono-ledger font-bold text-white">$480</span>
+            </div>
+          </div>
+          <button onclick="runMarketSimulation()" id="btn-sell" class="btn-brass px-6 py-2.5 rounded-xl font-bold text-sm sm:text-base w-full sm:w-auto">
+            Send Goods to Market &rarr;
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 3: MARKET RESULTS, LEDGER & TEKS CONNECTION -->
+      <div id="phase-results" class="hidden space-y-5 animate-fade-in">
+        <div class="gazette-card rounded-2xl p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#1c2431] pb-3 mb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#8a6016]">End-of-Decade Financial Ledger</span>
+              <h2 id="result-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#1c2431]">Market Results</h2>
+            </div>
+            <div id="result-net-badge" class="font-mono-ledger text-xl sm:text-2xl font-bold px-4 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300">
+              +$450
+            </div>
+          </div>
+
+          <!-- Supply vs Demand Breakdown -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-3 text-center">
+              <div class="text-xs text-slate-600">Units Produced</div>
+              <div id="res-produced" class="font-mono-ledger text-xl font-bold text-slate-900">40</div>
+            </div>
+            <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-3 text-center">
+              <div class="text-xs text-slate-600">Actual Demand</div>
+              <div id="res-demand" class="font-mono-ledger text-xl font-bold text-slate-900">52</div>
+            </div>
+            <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-3 text-center">
+              <div class="text-xs text-slate-600">Units Sold</div>
+              <div id="res-sold" class="font-mono-ledger text-xl font-bold text-[#1b6b45]">40</div>
+            </div>
+            <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-3 text-center">
+              <div id="res-gap-label" class="text-xs text-slate-600">Unsold Waste</div>
+              <div id="res-gap-val" class="font-mono-ledger text-xl font-bold text-amber-700">0</div>
+            </div>
+          </div>
+
+          <!-- Ledger Table + Live Net Worth Chart -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            <!-- Financial Ledger -->
+            <div class="bg-white border border-[#d4c4a8] rounded-xl p-4 font-mono-ledger text-sm space-y-2">
+              <div class="text-xs font-sans font-bold uppercase tracking-wider text-slate-500 border-b pb-1.5">Income Statement</div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Gross Revenue</span>
+                <span id="led-revenue" class="font-bold text-emerald-700">+$880</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Unit Production Costs</span>
+                <span id="led-cost" class="font-bold text-red-700">-$400</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Fixed Factory Overhead</span>
+                <span id="led-overhead" class="font-bold text-red-700">-$120</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Warehousing/Spoilage ($2/unsold)</span>
+                <span id="led-waste" class="font-bold text-red-700">-$0</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-slate-600">Minimal Tax (5% on profit)</span>
+                <span id="led-tax" class="font-bold text-slate-700">-$18</span>
+              </div>
+              <div class="border-t-2 border-dashed border-slate-300 pt-2 flex justify-between text-base">
+                <span class="font-bold text-slate-900">Net Profit / Loss</span>
+                <span id="led-net" class="font-bold text-emerald-700">+$342</span>
+              </div>
+              <div class="bg-[#f4ece0] rounded-lg px-3 py-2 flex justify-between text-xs">
+                <span class="font-sans font-semibold text-slate-700">Current Net Worth (Cash + Assets - Debt):</span>
+                <span id="led-networth" class="font-bold text-slate-900">$1,342</span>
+              </div>
+            </div>
+
+            <!-- Live SVG Net Worth Chart -->
+            <div class="bg-white border border-[#d4c4a8] rounded-xl p-4 flex flex-col justify-between">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Company Net Worth History (1795–1877)</div>
+              <div id="live-chart-container" class="w-full h-40">
+                <!-- SVG rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- TEKS Economic Connection Card -->
+          <div class="bg-[#1c2431] text-[#f6efe2] rounded-xl p-4 sm:p-5 border-l-4 border-[#e5c176] mb-6">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#e5c176] mb-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+              </svg>
+              <span id="teks-conn-title">TEKS Economic Connection</span>
+            </div>
+            <p id="teks-conn-text" class="text-sm text-slate-200 leading-relaxed"></p>
+          </div>
+
+          <!-- Next Round Button -->
+          <div class="text-right">
+            <button onclick="nextRound()" id="btn-next-round" class="btn-brass px-7 py-3 rounded-xl font-bold text-base inline-flex items-center gap-2">
+              <span>Advance to Next Decade</span>
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SCREEN 3: END-OF-GAME SUMMARY, PERFORMANCE AUDIT & TEKS QUIZ
+    ==================================================================== -->
+    <section id="screen-summary" class="hidden space-y-6 animate-fade-in">
+
+      <!-- Final Valuation & Rank Card -->
+      <div class="gazette-card rounded-2xl p-6 sm:p-8 print-only-card">
+        <div class="gazette-masthead py-3 text-center mb-6">
+          <div class="text-xs uppercase tracking-[0.2em] text-[#8a6016] font-bold">1877 Centennial Industrial Report</div>
+          <h2 class="font-serif-display text-3xl sm:text-4xl font-extrabold text-[#1c2431] mt-1">
+            Official Entrepreneur Certificate
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6 text-center">
+          <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-500 font-bold">Company &amp; Industry</div>
+            <div id="sum-company" class="font-serif-display text-xl font-bold text-[#1c2431] mt-1">Liberty Works</div>
+            <div id="sum-product" class="text-xs text-[#8a6016] font-semibold">New England Textile Mill</div>
+          </div>
+          <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-500 font-bold">Final Net Worth</div>
+            <div id="sum-networth" class="font-mono-ledger text-3xl font-bold text-[#1b6b45] mt-1">$4,200</div>
+            <div id="sum-worth-breakdown" class="text-[11px] text-slate-600 mt-0.5">Cash + Assets - Debt</div>
+          </div>
+          <div id="sum-rank-box" class="bg-[#1c2431] text-amber-300 border-2 border-[#b58328] rounded-xl p-4">
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Final Title Earned</div>
+            <div id="sum-rank" class="font-serif-display text-xl font-bold mt-1">Regional Industrialist</div>
+            <div id="sum-quiz-badge" class="text-xs text-emerald-300 font-mono-ledger mt-1">TEKS Quiz: Pending</div>
+          </div>
+        </div>
+
+        <!-- Performance Audit Box -->
+        <div class="bg-[#f4ece0] border-2 border-[#c8b594] rounded-xl p-5 mb-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4c4a8] pb-2 mb-3">
+            <h3 class="font-serif-display text-lg font-bold text-[#1c2431]">
+              Performance Audit: Why You Earned This Title
+            </h3>
+            <span class="text-xs font-mono-ledger text-slate-600">5-Tier Grading Standard</span>
+          </div>
+          <p id="audit-reason" class="text-sm text-slate-800 leading-relaxed mb-4"></p>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center text-xs">
+            <div class="bg-white rounded-lg p-2.5 border border-[#d4c4a8]">
+              <div class="text-slate-500">Final Net Worth</div>
+              <div id="audit-networth" class="font-mono-ledger font-bold text-sm text-slate-900 mt-0.5">$0</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-[#d4c4a8]">
+              <div class="text-slate-500">Reputation</div>
+              <div id="audit-rep" class="font-mono-ledger font-bold text-sm text-slate-900 mt-0.5">60/100</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-[#d4c4a8]">
+              <div class="text-slate-500">Unpaid Debt</div>
+              <div id="audit-debt" class="font-mono-ledger font-bold text-sm text-slate-900 mt-0.5">$0</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-[#d4c4a8]">
+              <div class="text-slate-500">Unsold Waste</div>
+              <div id="audit-waste" class="font-mono-ledger font-bold text-sm text-slate-900 mt-0.5">0 units</div>
+            </div>
+            <div class="bg-white rounded-lg p-2.5 border border-[#d4c4a8] col-span-2 sm:col-span-1">
+              <div class="text-slate-500">Best / Worst</div>
+              <div id="audit-best-worst" class="font-mono-ledger font-bold text-[11px] text-slate-900 mt-0.5">1869 / 1857</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Full 8-Decade Net Worth Chart -->
+        <div class="bg-white border border-[#d4c4a8] rounded-xl p-4 mb-6">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Full 8-Decade Net Worth Chart (1795–1877)</div>
+          <div id="final-chart-container" class="w-full h-44"></div>
+        </div>
+
+        <!-- Print & Play Again Actions -->
+        <div class="flex flex-wrap items-center justify-center gap-3 no-print">
+          <button onclick="window.print()" class="btn-navy px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>Print / Save Summary</span>
+          </button>
+          <button onclick="resetGame()" class="btn-brass px-5 py-2.5 rounded-xl font-bold text-sm inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Play Again</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4-Question TEKS Mastery Check -->
+      <div class="gazette-card rounded-2xl p-6 sm:p-8 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4c4a8] pb-3 mb-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#8a6016]">TEKS 8.14(A) &amp; 8.14(B) Assessment</span>
+            <h3 class="font-serif-display text-2xl font-bold text-[#1c2431]">TEKS Mastery Check (4 Questions)</h3>
+          </div>
+          <div id="quiz-score-pill" class="font-mono-ledger text-sm font-bold bg-[#1c2431] text-amber-300 px-3 py-1.5 rounded-lg">
+            Score: 0 / 4
+          </div>
+        </div>
+        <div id="quiz-container" class="space-y-5">
+          <!-- Quiz rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =====================================================================
+       TEKS GLOSSARY MODAL
+  ====================================================================== -->
+  <div id="glossary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="gazette-card rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-fade-in">
+      <div class="bg-[#1c2431] text-[#f6efe2] px-5 py-4 flex items-center justify-between border-b-2 border-[#b58328]">
+        <div>
+          <h3 class="font-serif-display text-xl font-bold text-amber-300">TEKS 8.14 Economic Glossary</h3>
+          <p class="text-xs text-slate-300">Key terms for the U.S. Free Enterprise System (1790–1877)</p>
+        </div>
+        <button onclick="closeGlossary()" class="w-8 h-8 rounded-lg bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-white font-bold">
+          &times;
+        </button>
+      </div>
+      <div id="glossary-list" class="p-5 overflow-y-auto space-y-3 text-sm">
+        <!-- Populated by JS -->
+      </div>
+      <div class="bg-[#efe5d4] px-5 py-3 text-right border-t border-[#d4c4a8]">
+        <button onclick="closeGlossary()" class="btn-navy px-5 py-2 rounded-lg text-xs font-bold">Close Glossary</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT GAME ENGINE (REBALANCED & TIGHTER CURVE)
+  ====================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. THREE HISTORICAL INDUSTRIES WITH STARTING TRADE-OFFS
+    // -----------------------------------------------------------------------
+    const PRODUCTS = [
+      {
+        id: 'textiles',
+        name: 'New England Textile Mill',
+        tagline: 'Low unit cost, tight margins',
+        description: 'Inspired by Samuel Slater & Lowell Mills. Cheap to produce in high volume, but small pricing errors eat into profits quickly.',
+        unitCost: 10,
+        basePrice: 20,
+        baseDemand: 68,
+        capacity: 95,
+        icon: `<svg class="w-8 h-8 text-[#8a6016]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16M8 4v16M16 4v16"/></svg>`
+      },
+      {
+        id: 'foundry',
+        name: 'Pennsylvania Iron Foundry',
+        tagline: 'Balanced cost & strong demand',
+        description: 'Forges iron rails, stoves, and interchangeable tools. Balanced margins with strong rewards for patent & steam upgrades.',
+        unitCost: 18,
+        basePrice: 34,
+        baseDemand: 48,
+        capacity: 70,
+        icon: `<svg class="w-8 h-8 text-[#8a6016]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>`
+      },
+      {
+        id: 'machinery',
+        name: 'Midwest Farm Machinery',
+        tagline: 'High unit cost, high payoff',
+        description: 'Inspired by John Deere & Cyrus McCormick. Expensive to build each plow or reaper, so overproducing is very costly!',
+        unitCost: 28,
+        basePrice: 52,
+        baseDemand: 34,
+        capacity: 50,
+        icon: `<svg class="w-8 h-8 text-[#8a6016]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>`
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. EIGHT HISTORICAL ROUNDS (1795–1877) WITH SCALING FIXED OVERHEAD
+    // -----------------------------------------------------------------------
+    const ROUNDS = [
+      {
+        year: 1795,
+        headline: 'The Patent Act & Private Property Rights',
+        teksTag: 'TEKS 8.14(A): Private Property Rights',
+        overhead: 120,
+        demandMult: 0.95,
+        compPriceMult: 1.0,
+        story: 'Congress has established the U.S. Patent System to protect inventors\' private property rights. A rival workshop is eyeing your design. Will you invest capital in a federal patent, or cut corners to save cash?',
+        teksConnection: '<strong>Property Rights (TEKS 8.14A):</strong> Strong private property rights and federal patents encouraged American inventors to take risks because the law protected their ideas and profits from copycats.',
+        choices: [
+          {
+            title: 'File a Federal Patent (-$180)',
+            desc: 'Adds $180 in Patent Value, boosts Reputation (+12), and protects demand (+12%).',
+            cost: 180, assetDelta: 180, repDelta: 12, demandBonus: 0.12, unitCostDelta: 0, capDelta: 0
+          },
+          {
+            title: 'Skip Patent & Use Cheaper Materials (+$50 Cash)',
+            desc: 'Immediate cash boost, but copycats and lower quality hurt Reputation (-12) and demand (-12%).',
+            cost: -50, assetDelta: 0, repDelta: -12, demandBonus: -0.12, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      },
+      {
+        year: 1815,
+        headline: 'Post-War Laissez-Faire & Minimal Regulation',
+        teksTag: 'TEKS 8.14(A): Laissez-Faire (Minimal Regulation)',
+        overhead: 150,
+        demandMult: 1.08,
+        compPriceMult: 1.02,
+        story: 'After the War of 1812, Americans want U.S.-made goods! Under laissez-faire, the federal government does not dictate your prices or workshop rules. How will you organize your factory?',
+        teksConnection: '<strong>Minimal Government Regulation (TEKS 8.14A):</strong> Because the U.S. government practiced laissez-faire (hands-off) policies, entrepreneurs were free to organize factories and set prices based on market demand.',
+        choices: [
+          {
+            title: 'Adopt Factory Division of Labor (-$220)',
+            desc: 'Adds $200 Equipment Value, permanently lowers Unit Cost by $2, and adds +15 Capacity.',
+            cost: 220, assetDelta: 200, repDelta: 4, demandBonus: 0.05, unitCostDelta: -2, capDelta: 15
+          },
+          {
+            title: 'Push Overtime Without Upgrades ($0)',
+            desc: 'Saves cash now, but exhausted workers hurt product consistency (Reputation -8).',
+            cost: 0, assetDelta: 0, repDelta: -8, demandBonus: 0.0, unitCostDelta: 0, capDelta: 5
+          }
+        ]
+      },
+      {
+        year: 1825,
+        headline: 'The Erie Canal & Voluntary Exchange',
+        teksTag: 'TEKS 8.14(B): Voluntary Exchange & Market Growth',
+        overhead: 180,
+        demandMult: 1.22,
+        compPriceMult: 1.0,
+        story: 'The Erie Canal now connects the Atlantic to the Great Lakes! Shipping costs drop by 90%, and thousands of western settlers can now trade with eastern factories through voluntary exchange.',
+        teksConnection: '<strong>Voluntary Exchange (TEKS 8.14B):</strong> Canals connected buyers and sellers across regions. Both sides benefited freely—westerners got affordable goods and eastern factories expanded.',
+        choices: [
+          {
+            title: 'Charter Canal Barges (-$200)',
+            desc: 'Ship directly to western towns! Surges demand (+18%), adds +10 Capacity, Reputation +8.',
+            cost: 200, assetDelta: 100, repDelta: 8, demandBonus: 0.18, unitCostDelta: 0, capDelta: 10
+          },
+          {
+            title: 'Sell Only to Local Merchants ($0)',
+            desc: 'Avoid shipping fees, keeping cash safe with steady local demand.',
+            cost: 0, assetDelta: 0, repDelta: 0, demandBonus: 0.0, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      },
+      {
+        year: 1838,
+        headline: 'Low Taxation & Steam Power Investment',
+        teksTag: 'TEKS 8.14(A): Low Taxation & Profit Motive',
+        overhead: 220,
+        demandMult: 1.15,
+        compPriceMult: 0.98,
+        story: 'Unlike European monarchies with heavy taxes, the U.S. keeps taxes minimal. Because you keep almost all of your profits, you can reinvest capital into steam-powered machinery!',
+        teksConnection: '<strong>Low Taxation & Profit Motive (TEKS 8.14A & 8.14B):</strong> Low taxes allowed American business owners to reinvest profits into steam engines and larger factories, fueling industrial growth.',
+        choices: [
+          {
+            title: 'Install a Steam Engine (-$350)',
+            desc: 'Adds $350 Equipment Value, permanently cuts Unit Cost by $3, and adds +20 Capacity.',
+            cost: 350, assetDelta: 350, repDelta: 6, demandBonus: 0.05, unitCostDelta: -3, capDelta: 20
+          },
+          {
+            title: 'Expand Factory Floor (-$220)',
+            desc: 'Adds $200 Equipment Value and increases Capacity by +30 units.',
+            cost: 220, assetDelta: 200, repDelta: 3, demandBonus: 0.0, unitCostDelta: 0, capDelta: 30
+          },
+          {
+            title: 'Hold Cash Reserve ($0)',
+            desc: 'Spend nothing upfront, keeping cash liquid for upcoming market shifts.',
+            cost: 0, assetDelta: 0, repDelta: -2, demandBonus: 0.0, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      },
+      {
+        year: 1849,
+        headline: 'Fierce Rival Competition!',
+        teksTag: 'TEKS 8.14(B): Competition & Consumer Choice',
+        overhead: 260,
+        demandMult: 0.92,
+        compPriceMult: 0.86,
+        story: 'A well-funded competitor just opened nearby and slashed prices! In a free enterprise system, competition forces businesses to improve quality or lower prices—otherwise customers walk away.',
+        teksConnection: '<strong>Competition (TEKS 8.14B):</strong> Competition is a core benefit of free enterprise. When rivals compete for customers, consumers win through lower prices, better quality, and more choices.',
+        choices: [
+          {
+            title: 'Upgrade Product Quality (-$240)',
+            desc: 'Premium materials win loyal buyers. Reputation +14, Demand +15% (Unit Cost +$1).',
+            cost: 240, assetDelta: 100, repDelta: 14, demandBonus: 0.15, unitCostDelta: 1, capDelta: 0
+          },
+          {
+            title: 'Launch Newspaper Ads (-$140)',
+            desc: 'Promote your American-made reliability. Reputation +6, Demand +10%.',
+            cost: 140, assetDelta: 0, repDelta: 6, demandBonus: 0.10, unitCostDelta: 0, capDelta: 0
+          },
+          {
+            title: 'Cut Corners to Undercut Rival (+$80 Cash)',
+            desc: 'Short-term cash gain, but poor workmanship slashes Reputation (-15).',
+            cost: -80, assetDelta: 0, repDelta: -15, demandBonus: -0.05, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      },
+      {
+        year: 1857,
+        headline: 'The Panic of 1857! (Economic Contraction)',
+        teksTag: 'TEKS 8.14(B): Supply & Demand Shifts',
+        overhead: 280,
+        demandMult: 0.58,
+        compPriceMult: 0.80,
+        story: 'Bank failures and railroad speculation have triggered a severe nationwide panic! Demand has plunged by over 40%. If you overproduce or keep prices high, unsold warehousing fees and overhead will crush your cash!',
+        teksConnection: '<strong>Supply & Demand (TEKS 8.14B):</strong> In a free market, entrepreneurs must read market signals. Cutting production and lowering prices during a downturn prevents ruinous unsold inventory.',
+        choices: [
+          {
+            title: 'Streamline Operations (-$120)',
+            desc: 'Trim waste and reorganize lines. Permanently lowers Unit Cost by $2.',
+            cost: 120, assetDelta: 0, repDelta: 2, demandBonus: 0.05, unitCostDelta: -2, capDelta: 0
+          },
+          {
+            title: 'Offer Loyal Buyer Credit ($0)',
+            desc: 'Helps steady demand (+10%) and builds goodwill (Reputation +8).',
+            cost: 0, assetDelta: 0, repDelta: 8, demandBonus: 0.10, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      },
+      {
+        year: 1869,
+        headline: 'Transcontinental Railroads & Telegraph Expansion',
+        teksTag: 'TEKS 8.14(B): Innovation & National Markets',
+        overhead: 330,
+        demandMult: 1.38,
+        compPriceMult: 1.04,
+        story: 'The Transcontinental Railroad is complete and telegraph wires span the nation! Orders arrive in minutes instead of weeks, creating a booming national market.',
+        teksConnection: '<strong>Innovation & Efficiency (TEKS 8.14B):</strong> The profit motive drove entrepreneurs to adopt railroads and telegraphs, creating national markets and raising the American standard of living.',
+        choices: [
+          {
+            title: 'Build a Railroad Freight Spur (-$400)',
+            desc: 'Adds $400 Equipment Value, +35 Capacity, +18% Demand, and -$1 Unit Cost.',
+            cost: 400, assetDelta: 400, repDelta: 10, demandBonus: 0.18, unitCostDelta: -1, capDelta: 35
+          },
+          {
+            title: 'Install a Telegraph Office (-$180)',
+            desc: 'Adds $150 Equipment Value, +12% Demand, and Reputation +6.',
+            cost: 180, assetDelta: 150, repDelta: 6, demandBonus: 0.12, unitCostDelta: 0, capDelta: 10
+          }
+        ]
+      },
+      {
+        year: 1877,
+        headline: 'The Centennial Industrial Boom',
+        teksTag: 'TEKS 8.14(B): Legacy of U.S. Free Enterprise',
+        overhead: 380,
+        demandMult: 1.42,
+        compPriceMult: 1.06,
+        story: 'It is 1877! America has grown into an industrial powerhouse. Make your final strategic push—and don\'t forget to pay off any unpaid bank loans if you want to qualify for Titan of Industry!',
+        teksConnection: '<strong>Benefits of Free Enterprise through 1877 (TEKS 8.14B):</strong> Minimal regulation, low taxes, property rights, and competition turned the United States into one of the most innovative and prosperous economies in the world.',
+        choices: [
+          {
+            title: 'Showcase at the Centennial Expo (-$280)',
+            desc: 'Massive visibility! Reputation +12 and Demand +20%.',
+            cost: 280, assetDelta: 100, repDelta: 12, demandBonus: 0.20, unitCostDelta: 0, capDelta: 15
+          },
+          {
+            title: 'Focus on Debt-Free Production ($0)',
+            desc: 'Keep all your cash to fund your final batch or pay off remaining bank loans.',
+            cost: 0, assetDelta: 0, repDelta: 2, demandBonus: 0.0, unitCostDelta: 0, capDelta: 0
+          }
+        ]
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 3. TEKS GLOSSARY DATA
+    // -----------------------------------------------------------------------
+    const GLOSSARY = [
+      { term: 'Free Enterprise System', def: 'An economic system where private citizens—not the government—own businesses and decide what to make, how much to produce, and what prices to charge.' },
+      { term: 'Laissez-Faire (Minimal Regulation)', def: 'French for "let it be." The idea that government should stay out of business decisions so markets can grow freely.' },
+      { term: 'Property Rights & Patents', def: 'Legal protections that guarantee people own their land, factories, and inventions—encouraging innovation because others cannot steal your ideas.' },
+      { term: 'Supply & Demand', def: 'Supply is how much of a product businesses make; demand is how much consumers want to buy. Together, they determine market prices.' },
+      { term: 'Competition', def: 'Rivalry between businesses trying to win the same customers. Competition benefits buyers by lowering prices and improving product quality.' },
+      { term: 'Profit Motive', def: 'The desire to earn money by starting a business or inventing a better product. Profit rewards entrepreneurs for taking risks.' },
+      { term: 'Voluntary Exchange', def: 'When buyers and sellers freely choose to trade goods for money because both sides believe they are better off from the deal.' },
+      { term: 'Minimal Taxation', def: 'Keeping government taxes low so business owners keep more of their profits to reinvest in workers, tools, and new technology.' }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 4. TEKS MASTERY QUIZ (4 QUESTIONS)
+    // -----------------------------------------------------------------------
+    const QUIZ_QUESTIONS = [
+      {
+        q: '1. (TEKS 8.14A) Why did a free enterprise system develop so successfully in the young United States?',
+        options: [
+          'The federal government owned all factories and set fixed prices for every product.',
+          'The new nation featured minimal government regulation, low taxation, and strong private property rights.',
+          'American businesses were banned from competing with one another.',
+          'High taxes prevented entrepreneurs from reinvesting their profits.'
+        ],
+        correct: 1,
+        explanation: 'Correct! Minimal regulation (laissez-faire), low taxes, and protected property rights (like patents) gave Americans the freedom and incentive to start businesses.'
+      },
+      {
+        q: '2. (TEKS 8.14A) How did the U.S. Patent System (private property rights) help grow the Industrial Revolution?',
+        options: [
+          'It legally protected inventors\' ideas, encouraging them to invest time and money in new technology.',
+          'It forced inventors to give their designs away to competitors for free.',
+          'It raised taxes on new machines like the steam engine.',
+          'It limited how many products a factory could produce each year.'
+        ],
+        correct: 0,
+        explanation: 'Correct! Patents protected intellectual property, giving inventors confidence that they could profit from their hard work.'
+      },
+      {
+        q: '3. (TEKS 8.14B) In a free enterprise system, how does COMPETITION between rival factories benefit consumers?',
+        options: [
+          'It forces consumers to buy only one brand of goods.',
+          'It eliminates the need for supply and demand.',
+          'It encourages businesses to lower prices, improve quality, and offer more choices.',
+          'It causes the government to take over failing factories.'
+        ],
+        correct: 2,
+        explanation: 'Correct! When businesses compete for customers, they must offer better quality, lower prices, or innovative features.'
+      },
+      {
+        q: '4. (TEKS 8.14B) According to the law of Supply & Demand, what usually happens if a company sets its price MUCH higher than its competitors during an economic downturn?',
+        options: [
+          'Customer demand increases dramatically.',
+          'Customer demand drops sharply, leaving the company with unsold surplus goods and warehousing losses.',
+          'Production costs automatically drop to zero.',
+          'The government buys all the leftover products.'
+        ],
+        correct: 1,
+        explanation: 'Correct! Higher prices reduce customer demand—especially when competitors offer lower prices or consumers have less money to spend.'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 5. GAME STATE
+    // -----------------------------------------------------------------------
+    let state = {
+      companyName: '',
+      product: null,
+      roundIndex: 0,
+      cash: 1000,
+      debt: 0,
+      assetValue: 0,
+      reputation: 60,
+      unitCost: 10,
+      capacity: 95,
+      totalUnsoldWaste: 0,
+      roundDemandBonus: 0,
+      lastChoiceTitle: '',
+      roundLogs: [],
+      netWorthHistory: [{ year: '1790', val: 1000 }],
+      quizAnswers: {}
+    };
+
+    let selectedProductId = 'textiles';
+
+    function getNetWorth() {
+      return state.cash + state.assetValue - state.debt;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. INITIALIZATION
+    // -----------------------------------------------------------------------
+    function init() {
+      renderProductCards();
+      renderGlossary();
+    }
+
+    function renderProductCards() {
+      const grid = document.getElementById('product-grid');
+      grid.innerHTML = PRODUCTS.map(p => {
+        const isSelected = p.id === selectedProductId;
+        return `
+          <div onclick="selectProduct('${p.id}')"
+               class="cursor-pointer rounded-xl p-4 border-2 transition-all ${
+                 isSelected
+                   ? 'bg-[#fffdf8] border-[#b58328] ring-2 ring-[#b58328]/30 shadow-md'
+                   : 'bg-[#f4ece0]/70 border-[#d4c4a8] hover:border-[#b58328]/60'
+               }">
+            <div class="flex items-center justify-between mb-2">
+              <div class="p-2 rounded-lg bg-amber-100/70 border border-amber-200">${p.icon}</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                isSelected ? 'bg-[#b58328] text-white' : 'bg-slate-200 text-slate-600'
+              }">${isSelected ? 'Selected' : 'Choose'}</span>
+            </div>
+            <h3 class="font-serif-display text-lg font-bold text-[#1c2431]">${p.name}</h3>
+            <div class="text-xs font-semibold text-[#8a6016] mb-2">${p.tagline}</div>
+            <p class="text-xs text-slate-600 leading-relaxed mb-3">${p.description}</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-mono-ledger bg-white/80 p-2 rounded-lg border border-[#e3d7c3]">
+              <div>Cost: <strong>$${p.unitCost}</strong>/u</div>
+              <div>Bench: <strong>$${p.basePrice}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectProduct(id) {
+      selectedProductId = id;
+      renderProductCards();
+    }
+
+    function renderGlossary() {
+      const list = document.getElementById('glossary-list');
+      list.innerHTML = GLOSSARY.map(item => `
+        <div class="bg-white border border-[#d4c4a8] rounded-xl p-3.5">
+          <div class="font-bold text-[#1c2431] text-sm mb-0.5">${item.term}</div>
+          <div class="text-slate-600 text-xs sm:text-sm leading-relaxed">${item.def}</div>
+        </div>
+      `).join('');
+    }
+
+    function openGlossary() {
+      document.getElementById('glossary-modal').classList.remove('hidden');
+    }
+
+    function closeGlossary() {
+      document.getElementById('glossary-modal').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. START GAME & HUD UPDATES
+    // -----------------------------------------------------------------------
+    function startGame() {
+      const nameInput = document.getElementById('input-company-name').value.trim();
+      const errEl = document.getElementById('name-error');
+      if (!nameInput) {
+        errEl.classList.remove('hidden');
+        document.getElementById('input-company-name').focus();
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const prod = PRODUCTS.find(p => p.id === selectedProductId);
+      state = {
+        companyName: nameInput,
+        product: prod,
+        roundIndex: 0,
+        cash: 1000,
+        debt: 0,
+        assetValue: 0,
+        reputation: 60,
+        unitCost: prod.unitCost,
+        capacity: prod.capacity,
+        totalUnsoldWaste: 0,
+        roundDemandBonus: 0,
+        lastChoiceTitle: '',
+        roundLogs: [],
+        netWorthHistory: [{ year: '1790', val: 1000 }],
+        quizAnswers: {}
+      };
+
+      document.getElementById('screen-start').classList.add('hidden');
+      document.getElementById('screen-summary').classList.add('hidden');
+      document.getElementById('hud-bar').classList.remove('hidden');
+      document.getElementById('screen-game').classList.remove('hidden');
+
+      updateHUD();
+      loadRoundEvent();
+    }
+
+    function updateHUD() {
+      const round = ROUNDS[Math.min(state.roundIndex, ROUNDS.length - 1)];
+      document.getElementById('hud-company').textContent = state.companyName;
+      document.getElementById('hud-product').textContent = state.product.name;
+      document.getElementById('hud-year').innerHTML = `${round.year} <span class="text-slate-400 font-normal">(${Math.min(state.roundIndex + 1, 8)}/8)</span>`;
+
+      const cashEl = document.getElementById('hud-cash');
+      cashEl.textContent = `$${state.cash.toLocaleString()}`;
+      cashEl.className = `font-mono-ledger font-bold ${state.cash < 0 ? 'text-red-400' : 'text-emerald-400'}`;
+
+      const debtEl = document.getElementById('hud-debt');
+      debtEl.textContent = `$${state.debt.toLocaleString()}`;
+      debtEl.className = `font-mono-ledger font-bold ${state.debt > 0 ? 'text-red-400 underline decoration-red-400' : 'text-slate-400'}`;
+
+      const repEl = document.getElementById('hud-rep');
+      repEl.textContent = `${state.reputation} / 100`;
+      repEl.className = `font-mono-ledger font-bold ${
+        state.reputation >= 75 ? 'text-emerald-400' : state.reputation < 40 ? 'text-red-400' : 'text-amber-300'
+      }`;
+
+      const dotsEl = document.getElementById('round-dots');
+      dotsEl.innerHTML = ROUNDS.map((r, i) => {
+        let cls = 'w-2.5 h-2.5 rounded-full ';
+        if (i < state.roundIndex) cls += 'bg-[#1b6b45]';
+        else if (i === state.roundIndex) cls += 'bg-[#b58328] ring-2 ring-[#b58328]/40';
+        else cls += 'bg-[#d4c4a8]';
+        return `<span class="${cls}" title="${r.year}"></span>`;
+      }).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // 8. STEP 1: NEWSPAPER EVENT & STRATEGIC DECISION
+    // -----------------------------------------------------------------------
+    function loadRoundEvent() {
+      const round = ROUNDS[state.roundIndex];
+      document.getElementById('step-badge').textContent = 'STEP 1 OF 3';
+      document.getElementById('step-title').textContent = 'The Industrial Gazette & Strategy';
+
+      document.getElementById('phase-event').classList.remove('hidden');
+      document.getElementById('phase-market').classList.add('hidden');
+      document.getElementById('phase-results').classList.add('hidden');
+
+      document.getElementById('event-headline').textContent = round.headline;
+      document.getElementById('event-year-badge').textContent = `Year ${round.year}`;
+      document.getElementById('event-story').textContent = round.story;
+      document.getElementById('event-teks-tag').textContent = round.teksTag;
+      document.getElementById('event-overhead-pill').textContent = `Fixed Overhead this Round: $${round.overhead}`;
+
+      const choicesEl = document.getElementById('event-choices');
+      choicesEl.innerHTML = round.choices.map((c, idx) => {
+        const canAfford = c.cost <= 0 || state.cash >= c.cost;
+        const costLabel = c.cost > 0 ? `Upfront Cost: -$${c.cost}` : c.cost < 0 ? `Short-Term Gain: +$${Math.abs(c.cost)}` : 'No Upfront Cost';
+        const costColor = c.cost > 0 ? 'text-red-700' : 'text-emerald-700';
+        return `
+          <button onclick="chooseStrategy(${idx})" ${!canAfford ? 'disabled' : ''}
+            class="text-left p-4 rounded-xl border-2 transition-all flex flex-col justify-between ${
+              canAfford
+                ? 'bg-white border-[#c8b594] hover:border-[#b58328] hover:shadow-md cursor-pointer'
+                : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+            }">
+            <div>
+              <div class="font-bold text-[#1c2431] text-base mb-1">${c.title}</div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${c.desc}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+              <span class="${costColor}">${costLabel}</span>
+              <span class="text-[#8a6016]">${canAfford ? 'Select &rarr;' : 'Not Enough Cash'}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function chooseStrategy(choiceIdx) {
+      const round = ROUNDS[state.roundIndex];
+      const choice = round.choices[choiceIdx];
+
+      state.cash -= choice.cost; // negative cost adds cash
+      state.assetValue += (choice.assetDelta || 0);
+      state.reputation = Math.max(0, Math.min(100, state.reputation + choice.repDelta));
+      state.unitCost = Math.max(4, state.unitCost + choice.unitCostDelta);
+      state.capacity = Math.max(20, state.capacity + choice.capDelta);
+      state.roundDemandBonus = choice.demandBonus;
+      state.lastChoiceTitle = choice.title;
+
+      updateHUD();
+      openMarketPhase();
+    }
+
+    // -----------------------------------------------------------------------
+    // 9. STEP 2: SUPPLY & DEMAND CONTROLS (STEEPER ELASTICITY + BANKING)
+    // -----------------------------------------------------------------------
+    function openMarketPhase() {
+      const round = ROUNDS[state.roundIndex];
+      document.getElementById('step-badge').textContent = 'STEP 2 OF 3';
+      document.getElementById('step-title').textContent = 'Set Supply & Selling Price';
+
+      document.getElementById('phase-event').classList.add('hidden');
+      document.getElementById('phase-market').classList.remove('hidden');
+      document.getElementById('decision-summary-pill').textContent = `Strategy: ${state.lastChoiceTitle}`;
+
+      // Show/Hide Repay Loan button
+      const repayBtn = document.getElementById('btn-repay-loan');
+      if (state.debt >= 500 && state.cash >= 500) {
+        repayBtn.classList.remove('hidden');
+      } else {
+        repayBtn.classList.add('hidden');
+      }
+
+      const maxAffordable = Math.max(0, Math.floor(state.cash / state.unitCost));
+      const maxProd = Math.min(state.capacity, maxAffordable);
+
+      const supplySlider = document.getElementById('slider-supply');
+      supplySlider.min = 0;
+      supplySlider.max = maxProd;
+      supplySlider.value = Math.min(maxProd, Math.round(maxProd * 0.65));
+
+      const compPrice = Math.round(state.product.basePrice * round.compPriceMult);
+      const priceSlider = document.getElementById('slider-price');
+      priceSlider.min = Math.max(state.unitCost - 2, 5);
+      priceSlider.max = Math.round(compPrice * 1.75);
+      priceSlider.value = compPrice;
+
+      document.getElementById('display-unit-cost').textContent = `$${state.unitCost}`;
+      document.getElementById('display-overhead').textContent = `$${round.overhead}`;
+      document.getElementById('display-capacity').textContent = `${state.capacity}`;
+      document.getElementById('display-comp-price').textContent = `$${compPrice}`;
+
+      updateMarketPreview();
+    }
+
+    function takeBankLoan() {
+      state.cash += 400;
+      state.debt += 500; // 25% interest
+      state.reputation = Math.max(0, state.reputation - 10);
+      updateHUD();
+      openMarketPhase();
+    }
+
+    function repayBankLoan() {
+      if (state.debt >= 500 && state.cash >= 500) {
+        state.cash -= 500;
+        state.debt -= 500;
+        updateHUD();
+        openMarketPhase();
+      }
+    }
+
+    function getReputationMultiplier() {
+      // Rep < 40 cuts demand by up to 25%; Rep >= 75 gives up to +15% boost
+      if (state.reputation < 40) {
+        return 0.75 + (state.reputation / 40) * 0.25; // 0.75 to 1.0
+      } else if (state.reputation >= 75) {
+        return 1.0 + ((state.reputation - 75) / 25) * 0.15; // 1.0 to 1.15
+      }
+      return 1.0;
+    }
+
+    function calculateEstimatedDemand(price) {
+      const round = ROUNDS[state.roundIndex];
+      const compPrice = Math.round(state.product.basePrice * round.compPriceMult);
+      const repMult = getReputationMultiplier();
+      const priceRatio = compPrice / Math.max(1, price);
+
+      // Steeper elasticity: overpricing punishes sales volume sharply (exponent 2.8)
+      const elasticity = price > compPrice
+        ? Math.pow(priceRatio, 2.8)
+        : Math.pow(priceRatio, 1.35);
+
+      const rawDemand = state.product.baseDemand * round.demandMult * (1 + state.roundDemandBonus) * repMult * elasticity;
+      return Math.max(0, Math.round(rawDemand));
+    }
+
+    function updateMarketPreview() {
+      const round = ROUNDS[state.roundIndex];
+      const supply = parseInt(document.getElementById('slider-supply').value, 10) || 0;
+      const price = parseInt(document.getElementById('slider-price').value, 10) || 1;
+      const totalProdCost = supply * state.unitCost;
+      const upfrontTotal = totalProdCost + round.overhead;
+      const cashLeft = state.cash - upfrontTotal;
+      const margin = price - state.unitCost;
+
+      document.getElementById('display-supply').textContent = `${supply} units`;
+      document.getElementById('display-total-cost').textContent = `$${totalProdCost.toLocaleString()}`;
+      document.getElementById('display-price').textContent = `$${price}`;
+
+      const marginEl = document.getElementById('preview-margin');
+      marginEl.textContent = margin >= 0 ? `+$${margin}` : `-$${Math.abs(margin)}`;
+      marginEl.className = `font-mono-ledger font-bold ${margin >= 0 ? 'text-emerald-400' : 'text-red-400'}`;
+
+      const breakEvenEl = document.getElementById('preview-breakeven');
+      if (price <= 0) {
+        breakEvenEl.textContent = 'N/A';
+      } else {
+        const beUnits = Math.ceil(upfrontTotal / price);
+        breakEvenEl.textContent = beUnits > supply ? `Needs ${beUnits} (Loss)` : `${beUnits} units`;
+      }
+
+      // Estimated Demand with +/- 10% market uncertainty range
+      const estDemand = calculateEstimatedDemand(price);
+      const lowEst = Math.max(0, Math.round(estDemand * 0.90));
+      const highEst = Math.round(estDemand * 1.10);
+      document.getElementById('demand-range-text').textContent = `${lowEst}–${highEst} units`;
+
+      // Estimated Net Profit at midpoint demand
+      const estSold = Math.min(supply, estDemand);
+      const estUnsold = Math.max(0, supply - estSold);
+      const estGross = (estSold * price) - totalProdCost - round.overhead - (estUnsold * 2);
+      const estTax = estGross > 0 ? Math.round(estGross * 0.05) : 0;
+      const estNet = estGross - estTax;
+
+      const estProfitEl = document.getElementById('preview-est-profit');
+      estProfitEl.textContent = estNet >= 0 ? `+$${estNet.toLocaleString()}` : `-$${Math.abs(estNet).toLocaleString()}`;
+      estProfitEl.className = `font-mono-ledger font-bold ${estNet >= 0 ? 'text-emerald-300' : 'text-red-400'}`;
+
+      const cashLeftEl = document.getElementById('preview-cash-left');
+      cashLeftEl.textContent = `$${cashLeft.toLocaleString()}`;
+      cashLeftEl.className = `font-mono-ledger font-bold ${cashLeft < 0 ? 'text-red-400' : 'text-white'}`;
+
+      // Visual Demand Meter
+      const ratio = state.capacity > 0 ? estDemand / state.capacity : 0;
+      const bar = document.getElementById('demand-meter-bar');
+      const label = document.getElementById('demand-meter-label');
+      const pct = Math.min(100, Math.max(6, Math.round(ratio * 75)));
+      bar.style.width = `${pct}%`;
+
+      if (ratio < 0.35) {
+        bar.className = 'h-full bg-red-500 transition-all duration-200';
+        label.className = 'px-2 py-0.5 rounded bg-red-100 text-red-800';
+        label.textContent = 'Very Low (Overpriced)';
+      } else if (ratio < 0.85) {
+        bar.className = 'h-full bg-emerald-500 transition-all duration-200';
+        label.className = 'px-2 py-0.5 rounded bg-emerald-100 text-emerald-800';
+        label.textContent = 'Balanced Demand';
+      } else {
+        bar.className = 'h-full bg-amber-500 transition-all duration-200';
+        label.className = 'px-2 py-0.5 rounded bg-amber-100 text-amber-900';
+        label.textContent = 'High Demand';
+      }
+
+      // Reputation impact note
+      const repNote = document.getElementById('rep-impact-note');
+      if (state.reputation < 40) {
+        repNote.textContent = `Reputation (${state.reputation}/100): Low reputation is cutting your customer demand!`;
+        repNote.className = 'text-[11px] text-red-700 font-semibold mt-1.5';
+      } else if (state.reputation >= 75) {
+        repNote.textContent = `Reputation (${state.reputation}/100): Strong brand is boosting your customer demand!`;
+        repNote.className = 'text-[11px] text-emerald-700 font-semibold mt-1.5';
+      } else {
+        repNote.textContent = `Reputation (${state.reputation}/100): Neutral impact on customer demand.`;
+        repNote.className = 'text-[11px] text-slate-500 mt-1.5';
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 10. STEP 3: MARKET SIMULATION & LEDGER
+    // -----------------------------------------------------------------------
+    function runMarketSimulation() {
+      const round = ROUNDS[state.roundIndex];
+      const supply = parseInt(document.getElementById('slider-supply').value, 10) || 0;
+      const price = parseInt(document.getElementById('slider-price').value, 10) || 1;
+
+      // Market uncertainty (+/- 10%)
+      const variance = 0.90 + Math.random() * 0.20;
+      const actualDemand = Math.max(0, Math.round(calculateEstimatedDemand(price) * variance));
+      const unitsSold = Math.min(supply, actualDemand);
+      const unsoldUnits = Math.max(0, supply - unitsSold);
+
+      const totalProdCost = supply * state.unitCost;
+      const overhead = round.overhead;
+      const wasteFee = unsoldUnits * 2; // $2/unit warehousing & spoilage
+      const revenue = unitsSold * price;
+
+      const grossProfit = revenue - totalProdCost - overhead - wasteFee;
+      const tax = grossProfit > 0 ? Math.round(grossProfit * 0.05) : 0;
+      const netProfit = grossProfit - tax;
+
+      state.cash += netProfit;
+      state.totalUnsoldWaste += unsoldUnits;
+      state.roundLogs.push({ year: round.year, netProfit, unsoldUnits });
+      state.netWorthHistory.push({ year: String(round.year), val: getNetWorth() });
+
+      // Update UI to Step 3
+      document.getElementById('step-badge').textContent = 'STEP 3 OF 3';
+      document.getElementById('step-title').textContent = 'Financial Ledger & TEKS Connection';
+      document.getElementById('phase-market').classList.add('hidden');
+      document.getElementById('phase-results').classList.remove('hidden');
+
+      document.getElementById('result-title').textContent = `${round.year} Market Results`;
+      const netBadge = document.getElementById('result-net-badge');
+      netBadge.textContent = netProfit >= 0 ? `+$${netProfit.toLocaleString()}` : `-$${Math.abs(netProfit).toLocaleString()}`;
+      netBadge.className = `font-mono-ledger text-xl sm:text-2xl font-bold px-4 py-1.5 rounded-xl border ${
+        netProfit >= 0
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+          : 'bg-red-100 text-red-800 border-red-300'
+      }`;
+
+      document.getElementById('res-produced').textContent = supply;
+      document.getElementById('res-demand').textContent = actualDemand;
+      document.getElementById('res-sold').textContent = unitsSold;
+
+      const gapLabel = document.getElementById('res-gap-label');
+      const gapVal = document.getElementById('res-gap-val');
+      if (unsoldUnits > 0) {
+        gapLabel.textContent = 'Unsold Waste';
+        gapVal.textContent = unsoldUnits;
+        gapVal.className = 'font-mono-ledger text-xl font-bold text-red-700';
+      } else if (actualDemand > supply) {
+        gapLabel.textContent = 'Missed Shortage';
+        gapVal.textContent = actualDemand - supply;
+        gapVal.className = 'font-mono-ledger text-xl font-bold text-amber-700';
+      } else {
+        gapLabel.textContent = 'Perfect Match!';
+        gapVal.textContent = '0';
+        gapVal.className = 'font-mono-ledger text-xl font-bold text-emerald-700';
+      }
+
+      document.getElementById('led-revenue').textContent = `+$${revenue.toLocaleString()}`;
+      document.getElementById('led-cost').textContent = `-$${totalProdCost.toLocaleString()}`;
+      document.getElementById('led-overhead').textContent = `-$${overhead.toLocaleString()}`;
+      document.getElementById('led-waste').textContent = `-$${wasteFee.toLocaleString()}`;
+      document.getElementById('led-tax').textContent = `-$${tax.toLocaleString()}`;
+
+      const ledNet = document.getElementById('led-net');
+      ledNet.textContent = netProfit >= 0 ? `+$${netProfit.toLocaleString()}` : `-$${Math.abs(netProfit).toLocaleString()}`;
+      ledNet.className = `font-bold ${netProfit >= 0 ? 'text-emerald-700' : 'text-red-700'}`;
+      document.getElementById('led-networth').textContent = `$${getNetWorth().toLocaleString()}`;
+
+      document.getElementById('teks-conn-title').textContent = `TEKS Economic Connection (${round.year})`;
+      document.getElementById('teks-conn-text').innerHTML = round.teksConnection;
+
+      const nextBtn = document.getElementById('btn-next-round');
+      nextBtn.innerHTML = state.roundIndex === ROUNDS.length - 1
+        ? `<span>View Final 1877 Report &amp; TEKS Quiz</span> &rarr;`
+        : `<span>Advance to ${ROUNDS[state.roundIndex + 1].year}</span> &rarr;`;
+
+      renderNetWorthChart('live-chart-container');
+      updateHUD();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextRound() {
+      state.roundIndex += 1;
+      if (state.roundIndex >= ROUNDS.length) {
+        showSummaryScreen();
+      } else {
+        loadRoundEvent();
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 11. SVG LINE CHART RENDERER (NET WORTH)
+    // -----------------------------------------------------------------------
+    function renderNetWorthChart(containerId) {
+      const container = document.getElementById(containerId);
+      const data = state.netWorthHistory;
+      const width = 460;
+      const height = 140;
+      const padX = 38;
+      const padY = 20;
+
+      const values = data.map(d => d.val);
+      const maxVal = Math.max(1500, ...values);
+      const minVal = Math.min(0, ...values);
+      const range = Math.max(1, maxVal - minVal);
+
+      const points = data.map((d, i) => {
+        const x = data.length === 1 ? width / 2 : padX + (i / (data.length - 1)) * (width - padX * 2);
+        const y = height - padY - ((d.val - minVal) / range) * (height - padY * 2);
+        return { x, y, ...d };
+      });
+
+      const zeroY = height - padY - ((0 - minVal) / range) * (height - padY * 2);
+      const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ');
+      const areaD = `${pathD} L ${points[points.length - 1].x.toFixed(1)} ${zeroY.toFixed(1)} L ${points[0].x.toFixed(1)} ${zeroY.toFixed(1)} Z`;
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+          <defs>
+            <linearGradient id="chartGrad-${containerId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#b58328" stop-opacity="0.35"/>
+              <stop offset="100%" stop-color="#b58328" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <!-- Zero Baseline -->
+          <line x1="${padX}" y1="${zeroY.toFixed(1)}" x2="${width - padX}" y2="${zeroY.toFixed(1)}" stroke="#94a3b8" stroke-width="1"/>
+          <line x1="${padX}" y1="${padY}" x2="${width - padX}" y2="${padY}" stroke="#eee4d3" stroke-dasharray="3 3" stroke-width="1"/>
+          <!-- Area & Line -->
+          <path d="${areaD}" fill="url(#chartGrad-${containerId})"/>
+          <path d="${pathD}" fill="none" stroke="#1b6b45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Points & Labels -->
+          ${points.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${p.val < 0 ? '#9e2a2b' : '#1c2431'}" stroke="#e5c176" stroke-width="2"/>
+            <text x="${p.x.toFixed(1)}" y="${height - 4}" text-anchor="middle" font-size="9" fill="#64748b" font-family="JetBrains Mono">${p.year}</text>
+          `).join('')}
+          <text x="2" y="${padY + 4}" font-size="9" fill="#64748b" font-family="JetBrains Mono">$${maxVal.toLocaleString()}</text>
+        </svg>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 12. SUMMARY SCREEN, 5-TIER RATING, PERFORMANCE AUDIT & QUIZ
+    // -----------------------------------------------------------------------
+    function showSummaryScreen() {
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-summary').classList.remove('hidden');
+
+      const finalNetWorth = getNetWorth();
+      document.getElementById('sum-company').textContent = state.companyName;
+      document.getElementById('sum-product').textContent = state.product.name;
+
+      const nwEl = document.getElementById('sum-networth');
+      nwEl.textContent = `$${finalNetWorth.toLocaleString()}`;
+      nwEl.className = `font-mono-ledger text-3xl font-bold mt-1 ${finalNetWorth < 500 ? 'text-red-700' : 'text-[#1b6b45]'}`;
+      document.getElementById('sum-worth-breakdown').textContent =
+        `Cash $${state.cash.toLocaleString()} + Assets $${state.assetValue.toLocaleString()} - Debt $${state.debt.toLocaleString()}`;
+
+      // Strict 5-Tier Final Rating System
+      let rank = 'Bankrupt Speculator';
+      let reason = '';
+      if (finalNetWorth >= 6500 && state.reputation >= 75 && state.debt === 0) {
+        rank = 'Titan of Industry';
+        reason = 'Outstanding mastery! You cleared $6,500+ in Net Worth, maintained a stellar Reputation (75+), and finished completely debt-free ($0). You read supply-and-demand shifts like a true 19th-century captain of industry.';
+      } else if (finalNetWorth >= 3800 && state.reputation >= 55) {
+        rank = 'Regional Industrialist';
+        const missing = [];
+        if (finalNetWorth < 6500) missing.push(`Net Worth below $6,500`);
+        if (state.reputation < 75) missing.push(`Reputation below 75`);
+        if (state.debt > 0) missing.push(`$${state.debt} in unpaid debt`);
+        reason = `Strong performance! You built a profitable regional enterprise. To reach "Titan of Industry," you needed to fix: ${missing.join(', ')}.`;
+      } else if (finalNetWorth >= 1800) {
+        rank = 'Steady Merchant';
+        reason = `You kept your factory afloat and turned a modest profit, but tighter pricing, fewer unsold units, or smarter upgrades (or a Reputation of 55+) were needed to reach Regional Industrialist ($3,800+).`;
+      } else if (finalNetWorth >= 500) {
+        rank = 'Struggling Apprentice';
+        reason = `Your company barely survived to 1877. High overhead, overproduction waste, overpricing, or bank debt held your Net Worth below $1,800. Review how supply and demand shifted in tough decades like 1857!`;
+      } else {
+        rank = 'Bankrupt Speculator';
+        reason = `Your Net Worth fell below $500. In a free enterprise system, businesses that ignore competitor prices, overproduce unsold inventory, or pile up high-interest debt face financial ruin.`;
+      }
+
+      document.getElementById('sum-rank').textContent = rank;
+      document.getElementById('audit-reason').textContent = reason;
+
+      // Performance Audit Metrics
+      document.getElementById('audit-networth').textContent = `$${finalNetWorth.toLocaleString()}`;
+      document.getElementById('audit-rep').textContent = `${state.reputation} / 100`;
+      const auditDebtEl = document.getElementById('audit-debt');
+      auditDebtEl.textContent = `$${state.debt.toLocaleString()}`;
+      auditDebtEl.className = `font-mono-ledger font-bold text-sm mt-0.5 ${state.debt > 0 ? 'text-red-700' : 'text-emerald-700'}`;
+      document.getElementById('audit-waste').textContent = `${state.totalUnsoldWaste} units`;
+
+      if (state.roundLogs.length > 0) {
+        const best = state.roundLogs.reduce((a, b) => (b.netProfit > a.netProfit ? b : a));
+        const worst = state.roundLogs.reduce((a, b) => (b.netProfit < a.netProfit ? b : a));
+        document.getElementById('audit-best-worst').textContent = `${best.year} / ${worst.year}`;
+      }
+
+      renderNetWorthChart('final-chart-container');
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => `
+        <div class="bg-[#f4ece0] border border-[#d4c4a8] rounded-xl p-4 sm:p-5">
+          <div class="font-bold text-[#1c2431] text-sm sm:text-base mb-3">${item.q}</div>
+          <div class="space-y-2" id="quiz-opts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button onclick="answerQuiz(${qIdx}, ${oIdx})"
+                id="qbtn-${qIdx}-${oIdx}"
+                class="w-full text-left px-4 py-2.5 rounded-lg bg-white border border-[#c8b594] hover:border-[#b58328] text-xs sm:text-sm text-slate-800 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="quiz-fb-${qIdx}" class="hidden mt-3 text-xs sm:text-sm font-medium p-3 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (state.quizAnswers[qIdx] !== undefined) return;
+      const item = QUIZ_QUESTIONS[qIdx];
+      const isCorrect = oIdx === item.correct;
+      state.quizAnswers[qIdx] = isCorrect;
+
+      item.options.forEach((_, idx) => {
+        const btn = document.getElementById(`qbtn-${qIdx}-${idx}`);
+        btn.disabled = true;
+        if (idx === item.correct) {
+          btn.className = 'w-full text-left px-4 py-2.5 rounded-lg bg-emerald-100 border-2 border-emerald-600 text-xs sm:text-sm font-bold text-emerald-900';
+        } else if (idx === oIdx && !isCorrect) {
+          btn.className = 'w-full text-left px-4 py-2.5 rounded-lg bg-red-100 border-2 border-red-500 text-xs sm:text-sm font-bold text-red-900';
+        } else {
+          btn.className = 'w-full text-left px-4 py-2.5 rounded-lg bg-white/60 border border-slate-200 text-xs sm:text-sm text-slate-400';
+        }
+      });
+
+      const fb = document.getElementById(`quiz-fb-${qIdx}`);
+      fb.classList.remove('hidden');
+      fb.className = `mt-3 text-xs sm:text-sm font-medium p-3 rounded-lg ${
+        isCorrect ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'
+      }`;
+      fb.textContent = isCorrect ? item.explanation : `Not quite! ${item.explanation.replace('Correct! ', '')}`;
+
+      const totalCorrect = Object.values(state.quizAnswers).filter(Boolean).length;
+      const totalAnswered = Object.keys(state.quizAnswers).length;
+      document.getElementById('quiz-score-pill').textContent = `Score: ${totalCorrect} / 4`;
+      document.getElementById('sum-quiz-badge').textContent = `TEKS Quiz: ${totalCorrect} / 4 (${totalAnswered === 4 ? 'Complete' : 'In Progress'})`;
+    }
+
+    function resetGame() {
+      document.getElementById('hud-bar').classList.add('hidden');
+      document.getElementById('screen-summary').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('screen-start').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
